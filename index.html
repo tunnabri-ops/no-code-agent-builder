@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>No-code Agent Builder — visual AI workflows in your browser</title>
+  <meta name="description" content="Build, run and export AI agent workflows visually. No install, no account, your API key never leaves the tab.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">◆</span>
+      <div>
+        <h1>No-code Agent Builder</h1>
+        <p data-i18n="tagline">Drag nodes, connect them, run the agent, export the code.</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <input id="workflowName" class="name-input" type="text" value="Untitled agent" aria-label="Workflow name">
+      <button id="langToggle" class="btn ghost" type="button" title="Language">বাংলা</button>
+      <button id="importBtn" class="btn ghost" type="button" data-i18n="import">Import</button>
+      <button id="exportJsonBtn" class="btn ghost" type="button" data-i18n="exportJson">Export JSON</button>
+      <button id="exportCodeBtn" class="btn ghost" type="button" data-i18n="exportCode">Export code</button>
+      <button id="runBtn" class="btn primary" type="button" data-i18n="run">▶ Run agent</button>
+    </div>
+    <input id="importFile" type="file" accept="application/json,.json" hidden>
+  </header>
+
+  <main class="layout">
+    <aside class="panel palette">
+      <h2 data-i18n="templates">Templates</h2>
+      <div id="templateList" class="template-list"></div>
+      <h2 data-i18n="addNode">Add node</h2>
+      <div id="paletteList" class="palette-list"></div>
+      <h2 data-i18n="llmSettings">LLM settings</h2>
+      <label class="field"><span data-i18n="endpoint">Endpoint (OpenAI-compatible)</span>
+        <input id="llmEndpoint" type="url" value="https://api.openai.com/v1/chat/completions" spellcheck="false">
+      </label>
+      <label class="field"><span data-i18n="model">Model</span>
+        <input id="llmModel" type="text" placeholder="gpt-4o-mini" spellcheck="false">
+      </label>
+      <label class="field"><span data-i18n="apiKey">API key (this tab only)</span>
+        <input id="llmKey" type="password" placeholder="sk-…" autocomplete="off" spellcheck="false">
+      </label>
+      <p class="hint" data-i18n="keyHint">The key is kept in memory only. It is never saved, exported, or sent anywhere except your chosen endpoint.</p>
+      <h2 data-i18n="runInput">Run input</h2>
+      <label class="field"><span data-i18n="inputText">Text for the Input node</span>
+        <textarea id="runInput" rows="4" placeholder="Type what the agent should work on…"></textarea>
+      </label>
+    </aside>
+
+    <section class="stage-wrap">
+      <div class="stage-tools">
+        <button id="zoomOut" class="btn small" type="button" aria-label="Zoom out">−</button>
+        <span id="zoomLabel">100%</span>
+        <button id="zoomIn" class="btn small" type="button" aria-label="Zoom in">+</button>
+        <button id="zoomReset" class="btn small" type="button" data-i18n="resetView">Reset view</button>
+        <span class="spacer"></span>
+        <span id="connectHint" class="hint"></span>
+        <button id="clearBtn" class="btn small danger" type="button" data-i18n="clear">Clear canvas</button>
+      </div>
+      <div id="stage" class="stage">
+        <div id="world" class="world">
+          <svg id="edges" class="edges" width="4000" height="3000" aria-hidden="true"></svg>
+          <div id="nodes" class="nodes"></div>
+        </div>
+      </div>
+      <p class="hint stage-hint" data-i18n="canvasHint">Drag nodes to move them. Click the ● port on a node, then click a target node to connect. Drag empty space to pan.</p>
+    </section>
+
+    <aside class="panel inspector">
+      <h2 data-i18n="inspector">Inspector</h2>
+      <div id="inspectorBody"><p class="hint" data-i18n="selectNode">Select a node to edit it.</p></div>
+      <h2 data-i18n="connections">Connections</h2>
+      <div id="edgeList" class="edge-list"></div>
+      <h2 data-i18n="runLog">Run log</h2>
+      <div id="runLog" class="run-log"><p class="hint" data-i18n="notRun">Not run yet.</p></div>
+      <h2 data-i18n="finalOutput">Final output</h2>
+      <pre id="finalOutput" class="final-output"></pre>
+      <div class="row">
+        <button id="copyOutputBtn" class="btn small" type="button" data-i18n="copy">Copy</button>
+        <button id="downloadOutputBtn" class="btn small" type="button" data-i18n="download">Download</button>
+      </div>
+    </aside>
+  </main>
+
+  <dialog id="codeDialog" class="code-dialog">
+    <div class="dialog-head">
+      <h2 data-i18n="generatedCode">Generated Node.js code</h2>
+      <button id="closeCodeBtn" class="btn small" type="button">✕</button>
+    </div>
+    <p class="hint" data-i18n="codeHint">Save as agent.mjs, set LLM_API_KEY and LLM_MODEL, then run: node agent.mjs "your input"</p>
+    <textarea id="codeText" rows="22" readonly spellcheck="false"></textarea>
+    <div class="row">
+      <button id="copyCodeBtn" class="btn small" type="button" data-i18n="copyCode">Copy code</button>
+      <button id="downloadCodeBtn" class="btn small primary" type="button" data-i18n="downloadMjs">Download agent.mjs</button>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="src/app.js"></script>
+</body>
+</html>
