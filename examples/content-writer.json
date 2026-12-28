@@ -1,0 +1,88 @@
+{
+  "version": 1,
+  "name": "Content writer",
+  "nodes": [
+    {
+      "id": "input1",
+      "type": "input",
+      "name": "Topic",
+      "x": 60,
+      "y": 140,
+      "config": {
+        "defaultValue": "Why small shops should keep digital records"
+      }
+    },
+    {
+      "id": "prompt2",
+      "type": "prompt",
+      "name": "Brief",
+      "x": 290,
+      "y": 230,
+      "config": {
+        "template": "Write a social media post about: {{input}}\nInclude a hook, 3 short points, and a question at the end. Add 5 hashtags."
+      }
+    },
+    {
+      "id": "llm3",
+      "type": "llm",
+      "name": "Draft post",
+      "x": 520,
+      "y": 140,
+      "config": {
+        "system": "You are a social media copywriter.",
+        "prompt": "{{input}}",
+        "temperature": 0.8
+      }
+    },
+    {
+      "id": "transform4",
+      "type": "transform",
+      "name": "Clean up",
+      "x": 750,
+      "y": 230,
+      "config": {
+        "operation": "trim",
+        "template": "{{input}}",
+        "find": "",
+        "replace": "",
+        "jsonPath": ""
+      }
+    },
+    {
+      "id": "output5",
+      "type": "output",
+      "name": "Post",
+      "x": 980,
+      "y": 140,
+      "config": {
+        "format": "text"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "from": "input1",
+      "to": "prompt2",
+      "when": null
+    },
+    {
+      "id": "e2",
+      "from": "prompt2",
+      "to": "llm3",
+      "when": null
+    },
+    {
+      "id": "e3",
+      "from": "llm3",
+      "to": "transform4",
+      "when": null
+    },
+    {
+      "id": "e4",
+      "from": "transform4",
+      "to": "output5",
+      "when": null
+    }
+  ]
+}

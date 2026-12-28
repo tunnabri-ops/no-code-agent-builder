@@ -1,0 +1,89 @@
+{
+  "version": 1,
+  "name": "Lead qualifier",
+  "nodes": [
+    {
+      "id": "leadInput",
+      "type": "input",
+      "name": "Lead message",
+      "x": 60,
+      "y": 220,
+      "config": {
+        "defaultValue": "I want to buy 50 units. Please send the price today."
+      }
+    },
+    {
+      "id": "intentCheck",
+      "type": "condition",
+      "name": "Wants to buy?",
+      "x": 300,
+      "y": 220,
+      "config": {
+        "operator": "contains",
+        "value": "buy"
+      }
+    },
+    {
+      "id": "hotReply",
+      "type": "prompt",
+      "name": "Hot lead reply",
+      "x": 560,
+      "y": 110,
+      "config": {
+        "template": "HOT LEAD\n\nReply fast with price, delivery time and a payment link.\n\nLead said: {{input}}"
+      }
+    },
+    {
+      "id": "nurtureReply",
+      "type": "prompt",
+      "name": "Nurture reply",
+      "x": 560,
+      "y": 340,
+      "config": {
+        "template": "NURTURE\n\nSend a helpful guide and ask one question.\n\nLead said: {{input}}"
+      }
+    },
+    {
+      "id": "leadOutput",
+      "type": "output",
+      "name": "Next step",
+      "x": 830,
+      "y": 220,
+      "config": {
+        "format": "text"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "le1",
+      "from": "leadInput",
+      "to": "intentCheck",
+      "when": null
+    },
+    {
+      "id": "le2",
+      "from": "intentCheck",
+      "to": "hotReply",
+      "when": "true"
+    },
+    {
+      "id": "le3",
+      "from": "intentCheck",
+      "to": "nurtureReply",
+      "when": "false"
+    },
+    {
+      "id": "le4",
+      "from": "hotReply",
+      "to": "leadOutput",
+      "when": null
+    },
+    {
+      "id": "le5",
+      "from": "nurtureReply",
+      "to": "leadOutput",
+      "when": null
+    }
+  ]
+}

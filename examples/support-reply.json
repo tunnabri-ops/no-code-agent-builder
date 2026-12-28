@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "name": "Support reply assistant",
+  "nodes": [
+    {
+      "id": "input1",
+      "type": "input",
+      "name": "Customer message",
+      "x": 60,
+      "y": 140,
+      "config": {
+        "defaultValue": "My order arrived damaged. What can you do?"
+      }
+    },
+    {
+      "id": "memory2",
+      "type": "memory",
+      "name": "Tone guide",
+      "x": 290,
+      "y": 230,
+      "config": {
+        "text": "Tone: friendly, short, apologetic. Offer a replacement or refund.\n\nCustomer said: "
+      }
+    },
+    {
+      "id": "llm3",
+      "type": "llm",
+      "name": "Write reply",
+      "x": 520,
+      "y": 140,
+      "config": {
+        "system": "You write customer support replies. Be warm and concrete.",
+        "prompt": "{{input}}",
+        "temperature": 0.5
+      }
+    },
+    {
+      "id": "output4",
+      "type": "output",
+      "name": "Reply",
+      "x": 750,
+      "y": 230,
+      "config": {
+        "format": "text"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "from": "input1",
+      "to": "memory2",
+      "when": null
+    },
+    {
+      "id": "e2",
+      "from": "memory2",
+      "to": "llm3",
+      "when": null
+    },
+    {
+      "id": "e3",
+      "from": "llm3",
+      "to": "output4",
+      "when": null
+    }
+  ]
+}

@@ -1,0 +1,87 @@
+{
+  "version": 1,
+  "name": "API summarizer",
+  "nodes": [
+    {
+      "id": "input1",
+      "type": "input",
+      "name": "Search word",
+      "x": 60,
+      "y": 140,
+      "config": {
+        "defaultValue": "weather"
+      }
+    },
+    {
+      "id": "http2",
+      "type": "http",
+      "name": "Fetch API",
+      "x": 290,
+      "y": 230,
+      "config": {
+        "method": "GET",
+        "url": "https://api.github.com/search/repositories?q={{input}}&per_page=3",
+        "headers": "{\"Accept\":\"application/vnd.github+json\"}",
+        "body": ""
+      }
+    },
+    {
+      "id": "prompt3",
+      "type": "prompt",
+      "name": "Summarize request",
+      "x": 520,
+      "y": 140,
+      "config": {
+        "template": "Summarize these API results in plain language. Name each item and why it matters:\n\n{{input}}"
+      }
+    },
+    {
+      "id": "llm4",
+      "type": "llm",
+      "name": "Summarize",
+      "x": 750,
+      "y": 230,
+      "config": {
+        "system": "You summarize data clearly and briefly.",
+        "prompt": "{{input}}",
+        "temperature": 0.3
+      }
+    },
+    {
+      "id": "output5",
+      "type": "output",
+      "name": "Summary",
+      "x": 980,
+      "y": 140,
+      "config": {
+        "format": "text"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "from": "input1",
+      "to": "http2",
+      "when": null
+    },
+    {
+      "id": "e2",
+      "from": "http2",
+      "to": "prompt3",
+      "when": null
+    },
+    {
+      "id": "e3",
+      "from": "prompt3",
+      "to": "llm4",
+      "when": null
+    },
+    {
+      "id": "e4",
+      "from": "llm4",
+      "to": "output5",
+      "when": null
+    }
+  ]
+}
