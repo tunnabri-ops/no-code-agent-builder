@@ -187,7 +187,7 @@ const FIELD_DEFS = {
   llm: [['system', 'System prompt', 'textarea'], ['prompt', 'User prompt — use {{input}}', 'textarea'], ['temperature', 'Temperature (0–2)', 'number']],
   http: [['method', 'Method', 'select:GET,POST,PUT,PATCH,DELETE'], ['url', 'URL — use {{input}}', 'text'], ['headers', 'Headers (JSON)', 'textarea'], ['body', 'Body — use {{input}}', 'textarea']],
   condition: [['operator', 'Operator', 'select:contains,not_contains,equals,not_equals,starts_with,ends_with,greater_than,less_than,greater_or_equal,less_or_equal,is_empty,not_empty,matches'], ['value', 'Compare with', 'text']],
-  transform: [['operation', 'Operation', 'select:template,uppercase,lowercase,trim,replace,json_pick,prefix,suffix'], ['template', 'Template / prefix / suffix', 'textarea'], ['find', 'Find (replace)', 'text'], ['replace', 'Replace with', 'text'], ['jsonPath', 'JSON path, e.g. items.0.name', 'text']],
+  transform: [['operation', 'Operation', 'select:template,uppercase,lowercase,trim,replace,json_pick,prefix,suffix,slugify,word_count'], ['template', 'Template / prefix / suffix', 'textarea'], ['find', 'Find (replace)', 'text'], ['replace', 'Replace with', 'text'], ['jsonPath', 'JSON path, e.g. items.0.name', 'text']],
   memory: [['text', 'Note added before the input', 'textarea']],
   delay: [['ms', 'Wait (milliseconds, max 60000)', 'number']],
   output: [['format', 'Format', 'select:text,json']],

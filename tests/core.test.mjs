@@ -300,3 +300,25 @@ test('validation warns when a condition branch goes nowhere', () => {
   assert.equal(result.ok, true);
   assert.ok(result.warnings.some((w) => w.includes('Wants to buy?') && w.includes('"false"')));
 });
+
+test('slugify and word_count transforms', () => {
+  assert.equal(applyTransform({ operation: 'slugify' }, 'Hello, World! 2027'), 'hello-world-2027');
+  assert.equal(applyTransform({ operation: 'slugify' }, '  --Already--Slugged--  '), 'already-slugged');
+  assert.equal(applyTransform({ operation: 'slugify' }, '!!!'), '');
+  assert.equal(applyTransform({ operation: 'word_count' }, 'one two  three\nfour'), '4');
+  assert.equal(applyTransform({ operation: 'word_count' }, '   '), '0');
+});
+
+test('generated code supports slugify and word_count', () => {
+  const wf = createWorkflow('Slug');
+  wf.nodes.push(
+    createNode('input', 0, 0, { id: 'in1', name: 'Input' }),
+    createNode('transform', 0, 0, { id: 't1', name: 'Slug', config: { operation: 'slugify' } }),
+    createNode('output', 0, 0, { id: 'out1', name: 'Output' }),
+  );
+  addEdge(wf, 'in1', 't1'); addEdge(wf, 't1', 'out1');
+  const dir = mkdtempSync(join(tmpdir(), 'ncab-'));
+  const file = join(dir, 'agent.mjs');
+  writeFileSync(file, generateNodeCode(wf));
+  assert.match(execFileSync(process.execPath, [file, 'My First Post!'], { encoding: 'utf8' }), /^my-first-post$/m);
+});

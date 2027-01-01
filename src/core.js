@@ -200,6 +200,12 @@ export function applyTransform(config, input, context = {}) {
     }
     case 'prefix': return `${config.template ?? ''}${text}`;
     case 'suffix': return `${text}${config.template ?? ''}`;
+    case 'slugify':
+      return text.normalize('NFKD').toLowerCase()
+        .replace(/[^\p{L}\p{N}]+/gu, '-')
+        .replace(/^-+|-+$/g, '');
+    case 'word_count':
+      return String(text.trim() ? text.trim().split(/\s+/).length : 0);
     default: throw new Error(`Unknown transform operation: ${config?.operation}`);
   }
 }
@@ -545,6 +551,8 @@ export function generateNodeCode(workflow) {
   lines.push('    case "replace": return cfg.find ? text.split(String(cfg.find)).join(String(cfg.replace ?? "")) : text;');
   lines.push('    case "prefix": return `${cfg.template ?? ""}${text}`;');
   lines.push('    case "suffix": return `${text}${cfg.template ?? ""}`;');
+  lines.push('    case "slugify": return text.normalize("NFKD").toLowerCase().replace(/[^\\p{L}\\p{N}]+/gu, "-").replace(/^-+|-+$/g, "");');
+  lines.push('    case "word_count": return String(text.trim() ? text.trim().split(/\\s+/).length : 0);');
   lines.push('    case "json_pick": {');
   lines.push('      let cur = JSON.parse(text);');
   lines.push('      for (const part of String(cfg.jsonPath || "").split(".").filter(Boolean)) cur = cur?.[part];');

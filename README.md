@@ -18,7 +18,7 @@ is static HTML, CSS and JavaScript with zero dependencies.
   - *Condition* — contains, equals, numeric comparisons, regex and more;
     downstream edges can be marked "if true" / "if false".
   - *Transform* — template, upper/lowercase, trim, replace, JSON path pick,
-    prefix/suffix. No `eval` anywhere.
+    prefix/suffix, slugify and word count. No `eval` anywhere.
   - *Memory Note* — prepends fixed context to the passing text.
   - *Delay* — waits up to 60 seconds.
   - *Output* — plain text or JSON result, copyable and downloadable.
