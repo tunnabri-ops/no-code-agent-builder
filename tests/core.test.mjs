@@ -245,3 +245,28 @@ test('generateNodeCode includes every node and no eval', () => {
   assert.ok(!/\beval\s*\(/.test(code));
   assert.throws(() => generateNodeCode(createWorkflow()), /at least one node/);
 });
+
+test('generated code matches browser numeric condition semantics', () => {
+  const wf = createWorkflow('Numeric branch');
+  wf.nodes.push(
+    createNode('input', 0, 0, { id: 'in1', name: 'Input' }),
+    createNode('condition', 0, 0, { id: 'c1', name: 'Equals ten', config: { operator: 'equals', value: '10' } }),
+    createNode('prompt', 0, 0, { id: 'yes', name: 'Yes', config: { template: 'TEN' } }),
+    createNode('prompt', 0, 0, { id: 'no', name: 'No', config: { template: 'NOT TEN' } }),
+    createNode('output', 0, 0, { id: 'out1', name: 'Output' }),
+  );
+  wf.edges.push(
+    { id: 'e1', from: 'in1', to: 'c1', when: null },
+    { id: 'e2', from: 'c1', to: 'yes', when: 'true' },
+    { id: 'e3', from: 'c1', to: 'no', when: 'false' },
+    { id: 'e4', from: 'yes', to: 'out1', when: null },
+    { id: 'e5', from: 'no', to: 'out1', when: null },
+  );
+  const dir = mkdtempSync(join(tmpdir(), 'ncab-'));
+  const file = join(dir, 'agent.mjs');
+  writeFileSync(file, generateNodeCode(wf));
+  // "10.0" equals 10 numerically, exactly as evaluateCondition treats it.
+  assert.equal(evaluateCondition({ operator: 'equals', value: '10' }, '10.0'), true);
+  assert.match(execFileSync(process.execPath, [file, '10.0'], { encoding: 'utf8' }), /^TEN$/m);
+  assert.match(execFileSync(process.execPath, [file, '11'], { encoding: 'utf8' }), /NOT TEN/);
+});
