@@ -75,6 +75,36 @@ export function validateWorkflow(workflow) {
   for (const node of nodes) {
     if (nodes.length > 1 && !connected.has(node.id)) warnings.push(`"${node.name}" is not connected to anything.`);
   }
+  // Nodes in a separate component never receive the run input, so they are
+  // skipped at run time. Flag them before the user wonders why.
+  const outgoing = new Map(nodes.map((n) => [n.id, []]));
+  edges.forEach((e) => { if (outgoing.has(e.from)) outgoing.get(e.from).push(e.to); });
+  const reachable = new Set();
+  const queue = nodes.filter((n) => n.type === 'input').map((n) => n.id);
+  while (queue.length) {
+    const id = queue.shift();
+    if (reachable.has(id)) continue;
+    reachable.add(id);
+    queue.push(...(outgoing.get(id) || []));
+  }
+  if (nodes.some((n) => n.type === 'input')) {
+    for (const node of nodes) {
+      if (connected.has(node.id) && !reachable.has(node.id)) {
+        warnings.push(`"${node.name}" cannot be reached from the Input node and will be skipped.`);
+      }
+    }
+  }
+  for (const node of nodes) {
+    if (node.type !== 'condition') continue;
+    const branches = new Set(edges.filter((e) => e.from === node.id).map((e) => e.when));
+    if (branches.size && !branches.has(null)) {
+      for (const label of ['true', 'false']) {
+        if (!branches.has(label)) {
+          warnings.push(`"${node.name}" has no "${label}" connection, so that path ends there.`);
+        }
+      }
+    }
+  }
   return { ok: errors.length === 0, errors, warnings };
 }
 

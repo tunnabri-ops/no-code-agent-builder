@@ -270,3 +270,33 @@ test('generated code matches browser numeric condition semantics', () => {
   assert.match(execFileSync(process.execPath, [file, '10.0'], { encoding: 'utf8' }), /^TEN$/m);
   assert.match(execFileSync(process.execPath, [file, '11'], { encoding: 'utf8' }), /NOT TEN/);
 });
+
+test('validation warns about nodes unreachable from the input', () => {
+  const wf = chainWorkflow();
+  wf.nodes.push(
+    createNode('prompt', 0, 0, { id: 'p2', name: 'Side prompt' }),
+    createNode('output', 0, 0, { id: 'out2', name: 'Side output' }),
+  );
+  addEdge(wf, 'p2', 'out2');
+  const result = validateWorkflow(wf);
+  assert.equal(result.ok, true);
+  assert.ok(result.warnings.some((w) => w.includes('Side prompt') && w.includes('skipped')));
+  assert.ok(result.warnings.some((w) => w.includes('Side output')));
+  assert.ok(!result.warnings.some((w) => w.includes('"Prompt"')));
+});
+
+test('validation warns when a condition branch goes nowhere', () => {
+  const wf = createWorkflow('Branch');
+  wf.nodes.push(
+    createNode('input', 0, 0, { id: 'in1', name: 'Input' }),
+    createNode('condition', 0, 0, { id: 'c1', name: 'Wants to buy?', config: { operator: 'contains', value: 'buy' } }),
+    createNode('output', 0, 0, { id: 'out1', name: 'Output' }),
+  );
+  wf.edges.push(
+    { id: 'e1', from: 'in1', to: 'c1', when: null },
+    { id: 'e2', from: 'c1', to: 'out1', when: 'true' },
+  );
+  const result = validateWorkflow(wf);
+  assert.equal(result.ok, true);
+  assert.ok(result.warnings.some((w) => w.includes('Wants to buy?') && w.includes('"false"')));
+});
